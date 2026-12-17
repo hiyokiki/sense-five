@@ -209,7 +209,9 @@ h1{margin:0;font-size:38px;line-height:1.03;letter-spacing:-.035em;font-weight:8
 }
 .fc-step:active{transform:scale(.94);background:var(--spec)}
 .fc-num{font-size:36px;font-weight:600;line-height:1;min-width:80px;text-align:center;color:var(--signal);letter-spacing:-.02em}
-.fc-range{width:100%;height:44px;accent-color:var(--signal);background:transparent;cursor:pointer}
+.fc-rangewrap{display:flex;align-items:center;gap:8px;width:100%}
+.fc-end{flex:none;min-width:20px;font-size:11px;line-height:1;color:var(--ink-3);text-align:center;letter-spacing:.02em}
+.fc-range{flex:1;min-width:0;width:100%;height:44px;accent-color:var(--signal);background:transparent;cursor:pointer}
 
 /* ---------- final ---------- */
 .tot{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:14px}
@@ -1718,15 +1720,19 @@ h1{margin:0;font-size:38px;line-height:1.03;letter-spacing:-.035em;font-weight:8
       top.appendChild(inc);
       wrap.appendChild(top);
 
+      var rangeWrap = el('div', 'fc-rangewrap');
+      rangeWrap.appendChild(el('span', 'fc-end mono', '1'));
       var range = document.createElement('input');
       range.type = 'range';
-      range.min = '4';
-      range.max = '48';
+      range.min = '1';
+      range.max = '100';
       range.step = '1';
       range.value = String(guess);
       range.className = 'fc-range';
       range.setAttribute('aria-label', t('fcGuess'));
-      wrap.appendChild(range);
+      rangeWrap.appendChild(range);
+      rangeWrap.appendChild(el('span', 'fc-end mono', '100'));
+      wrap.appendChild(rangeWrap);
 
       var sub = el('button', 'btn primary', t('fcSubmit'));
       sub.type = 'button';
@@ -1734,13 +1740,14 @@ h1{margin:0;font-size:38px;line-height:1.03;letter-spacing:-.035em;font-weight:8
       api.act.appendChild(wrap);
 
       function sync(v) {
-        guess = clamp(Math.round(Number(v) || 0), 4, 48);
+        guess = clamp(Math.round(Number(v) || 0), 1, 100);
         numEl.textContent = String(guess);
         range.value = String(guess);
       }
       dec.addEventListener('click', function () { sync(guess - 1); });
       inc.addEventListener('click', function () { sync(guess + 1); });
       range.addEventListener('input', function () { sync(range.value); });
+      range.addEventListener('change', function () { sync(range.value); });
       sub.addEventListener('click', commit);
     }
 
